@@ -1,0 +1,5 @@
+R1SAFE  START   0
+        LDA     VAR
+        STA     VAR
+VAR     WORD    5
+        END

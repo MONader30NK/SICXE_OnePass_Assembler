@@ -1,0 +1,17 @@
+TESTFW  START   0
+MSG     BYTE    C'OK'
+RESULT  RESW    1
+PTR     WORD    RESULT
+FIRST   LDA     #5
+        +STA    RESULT
+        &LDA    RESULT
+        &STA    DONE
+        ADD     =X'01'
+        JEQ     DONE
+PTR2    WORD    DONE
+        FLOAT
+        CLEAR   X
+        ADDK    X,5
+DONE    RSUB
+        LTORG
+        END     FIRST

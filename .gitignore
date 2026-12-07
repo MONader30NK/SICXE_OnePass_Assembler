@@ -1,0 +1,26 @@
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Test / tool caches
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local generated output
+output/
+*.zip
+
+# Generated test artifacts
+tests/LONG_t_*.txt
+tests/*_t_obj.txt
+tests/*_t_trace.txt
+tests/*_t_rearranged.txt
+
+# Editor / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

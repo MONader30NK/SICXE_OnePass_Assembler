@@ -1,0 +1,347 @@
+==============================================================================
+SIC/XE ONE-PASS ASSEMBLER - TRACE
+Program : TESTFW
+Source  : TESTFW.txt
+Student : student
+==============================================================================
+REARRANGEMENT REPORT
+  MSG      BYTE   orig line 2   -> line 2   moved
+  RESULT   RESW   orig line 3   -> line 3   moved
+
+------------------------------------------------------------------------------
+Line 1 (orig 1)   LOCCTR 000000 -> 000000
+  TESTFW  START   0
+  Object code: (none)
+  SYMTAB:
+    (empty)
+  LITTAB:
+    (empty)
+  H/T RECORDS:
+    H TESTFW 000000 000000
+------------------------------------------------------------------------------
+Line 2 (orig 2)   LOCCTR 000000 -> 000002
+  MSG     BYTE    C'OK'
+  Object code: 4F 4B
+  SYMTAB:
+    NAME      ADDR    STATUS      PENDING REFS
+    MSG       000000  defined     -
+  LITTAB:
+    (empty)
+  H/T RECORDS:
+    H TESTFW 000000 000000
+    T 000000 02 000 4F4B  [open]
+------------------------------------------------------------------------------
+Line 3 (orig 3)   LOCCTR 000002 -> 000005
+  RESULT  RESW    1
+  Object code: (reserved 3 bytes)
+  SYMTAB:
+    NAME      ADDR    STATUS      PENDING REFS
+    MSG       000000  defined     -
+    RESULT    000002  defined     -
+  LITTAB:
+    (empty)
+  H/T RECORDS:
+    H TESTFW 000000 000000
+    T 000000 02 000 4F4B
+------------------------------------------------------------------------------
+Line 4 (orig 4)   LOCCTR 000005 -> 000008
+  PTR     WORD    RESULT
+  Object code: 00 00 02
+  SYMTAB:
+    NAME      ADDR    STATUS      PENDING REFS
+    MSG       000000  defined     -
+    PTR       000005  defined     -
+    RESULT    000002  defined     -
+  LITTAB:
+    (empty)
+  H/T RECORDS:
+    H TESTFW 000000 000000
+    T 000000 02 000 4F4B
+    T 000005 03 03F 000002
+------------------------------------------------------------------------------
+Line 5 (orig 5)   LOCCTR 000008 -> 00000B
+  FIRST   LDA     #5
+  Object code: 01 00 05
+  SYMTAB:
+    NAME      ADDR    STATUS      PENDING REFS
+    FIRST     000008  defined     -
+    MSG       000000  defined     -
+    PTR       000005  defined     -
+    RESULT    000002  defined     -
+  LITTAB:
+    (empty)
+  H/T RECORDS:
+    H TESTFW 000000 000000
+    T 000000 02 000 4F4B
+    T 000005 03 03F 000002
+    T 000008 03 000 010005  [open]
+------------------------------------------------------------------------------
+Line 6 (orig 6)   LOCCTR 00000B -> 00000F
+          +STA    RESULT
+  Object code: 0F 10 00 02
+  SYMTAB:
+    NAME      ADDR    STATUS      PENDING REFS
+    FIRST     000008  defined     -
+    MSG       000000  defined     -
+    PTR       000005  defined     -
+    RESULT    000002  defined     -
+  LITTAB:
+    (empty)
+  H/T RECORDS:
+    H TESTFW 000000 000000
+    T 000000 02 000 4F4B
+    T 000005 03 03F 000002
+    T 000008 07 01F 0100050F100002
+------------------------------------------------------------------------------
+Line 7 (orig 7)   LOCCTR 00000F -> 000012
+          &LDA    RESULT
+  Object code: 00 00 02
+  SYMTAB:
+    NAME      ADDR    STATUS      PENDING REFS
+    FIRST     000008  defined     -
+    MSG       000000  defined     -
+    PTR       000005  defined     -
+    RESULT    000002  defined     -
+  LITTAB:
+    (empty)
+  H/T RECORDS:
+    H TESTFW 000000 000000
+    T 000000 02 000 4F4B
+    T 000005 03 03F 000002
+    T 000008 07 01F 0100050F100002
+    T 00000F 03 00F 000002
+------------------------------------------------------------------------------
+Line 8 (orig 8)   LOCCTR 000012 -> 000015
+          &STA    DONE
+  Object code: 0C 00 00
+  SYMTAB:
+    NAME      ADDR    STATUS      PENDING REFS
+    DONE      ------  undefined   8
+    FIRST     000008  defined     -
+    MSG       000000  defined     -
+    PTR       000005  defined     -
+    RESULT    000002  defined     -
+  LITTAB:
+    (empty)
+  H/T RECORDS:
+    H TESTFW 000000 000000
+    T 000000 02 000 4F4B
+    T 000005 03 03F 000002
+    T 000008 07 01F 0100050F100002
+    T 00000F 03 00F 000002
+    T 000012 03 000 0C0000  [open]
+------------------------------------------------------------------------------
+Line 9 (orig 9)   LOCCTR 000015 -> 000018
+          ADD     =X'01'
+  Object code: 1B 20 00
+  SYMTAB:
+    NAME      ADDR    STATUS      PENDING REFS
+    DONE      ------  undefined   8
+    FIRST     000008  defined     -
+    MSG       000000  defined     -
+    PTR       000005  defined     -
+    RESULT    000002  defined     -
+  LITTAB:
+    TEXT          LEN  ADDR    STATUS       REFS
+    =X'01'        1    ------  not placed   9
+  H/T RECORDS:
+    H TESTFW 000000 000000
+    T 000000 02 000 4F4B
+    T 000005 03 03F 000002
+    T 000008 07 01F 0100050F100002
+    T 00000F 03 00F 000002
+    T 000012 06 000 0C00001B2000  [open]
+------------------------------------------------------------------------------
+Line 10 (orig 10)   LOCCTR 000018 -> 00001B
+          JEQ     DONE
+  Object code: 33 20 00
+  SYMTAB:
+    NAME      ADDR    STATUS      PENDING REFS
+    DONE      ------  undefined   8, 10
+    FIRST     000008  defined     -
+    MSG       000000  defined     -
+    PTR       000005  defined     -
+    RESULT    000002  defined     -
+  LITTAB:
+    TEXT          LEN  ADDR    STATUS       REFS
+    =X'01'        1    ------  not placed   9
+  H/T RECORDS:
+    H TESTFW 000000 000000
+    T 000000 02 000 4F4B
+    T 000005 03 03F 000002
+    T 000008 07 01F 0100050F100002
+    T 00000F 03 00F 000002
+    T 000012 09 000 0C00001B2000332000  [open]
+------------------------------------------------------------------------------
+Line 11 (orig 11)   LOCCTR 00001B -> 00001E
+  PTR2    WORD    DONE
+  Object code: 00 00 00
+  SYMTAB:
+    NAME      ADDR    STATUS      PENDING REFS
+    DONE      ------  undefined   8, 10, 11
+    FIRST     000008  defined     -
+    MSG       000000  defined     -
+    PTR       000005  defined     -
+    PTR2      00001B  defined     -
+    RESULT    000002  defined     -
+  LITTAB:
+    TEXT          LEN  ADDR    STATUS       REFS
+    =X'01'        1    ------  not placed   9
+  H/T RECORDS:
+    H TESTFW 000000 000000
+    T 000000 02 000 4F4B
+    T 000005 03 03F 000002
+    T 000008 07 01F 0100050F100002
+    T 00000F 03 00F 000002
+    T 000012 0C 000 0C00001B2000332000000000  [open]
+------------------------------------------------------------------------------
+Line 12 (orig 12)   LOCCTR 00001E -> 00001F
+          FLOAT
+  Object code: C0
+  SYMTAB:
+    NAME      ADDR    STATUS      PENDING REFS
+    DONE      ------  undefined   8, 10, 11
+    FIRST     000008  defined     -
+    MSG       000000  defined     -
+    PTR       000005  defined     -
+    PTR2      00001B  defined     -
+    RESULT    000002  defined     -
+  LITTAB:
+    TEXT          LEN  ADDR    STATUS       REFS
+    =X'01'        1    ------  not placed   9
+  H/T RECORDS:
+    H TESTFW 000000 000000
+    T 000000 02 000 4F4B
+    T 000005 03 03F 000002
+    T 000008 07 01F 0100050F100002
+    T 00000F 03 00F 000002
+    T 000012 0D 000 0C00001B2000332000000000C0  [open]
+------------------------------------------------------------------------------
+Line 13 (orig 13)   LOCCTR 00001F -> 000021
+          CLEAR   X
+  Object code: B4 10
+  SYMTAB:
+    NAME      ADDR    STATUS      PENDING REFS
+    DONE      ------  undefined   8, 10, 11
+    FIRST     000008  defined     -
+    MSG       000000  defined     -
+    PTR       000005  defined     -
+    PTR2      00001B  defined     -
+    RESULT    000002  defined     -
+  LITTAB:
+    TEXT          LEN  ADDR    STATUS       REFS
+    =X'01'        1    ------  not placed   9
+  H/T RECORDS:
+    H TESTFW 000000 000000
+    T 000000 02 000 4F4B
+    T 000005 03 03F 000002
+    T 000008 07 01F 0100050F100002
+    T 00000F 03 00F 000002
+    T 000012 0F 000 0C00001B2000332000000000C0B410  [open]
+------------------------------------------------------------------------------
+Line 14 (orig 14)   LOCCTR 000021 -> 000024
+          ADDK    X,5
+  Object code: F8 10 05
+  SYMTAB:
+    NAME      ADDR    STATUS      PENDING REFS
+    DONE      ------  undefined   8, 10, 11
+    FIRST     000008  defined     -
+    MSG       000000  defined     -
+    PTR       000005  defined     -
+    PTR2      00001B  defined     -
+    RESULT    000002  defined     -
+  LITTAB:
+    TEXT          LEN  ADDR    STATUS       REFS
+    =X'01'        1    ------  not placed   9
+  H/T RECORDS:
+    H TESTFW 000000 000000
+    T 000000 02 000 4F4B
+    T 000005 03 03F 000002
+    T 000008 07 01F 0100050F100002
+    T 00000F 03 00F 000002
+    T 000012 12 000 0C00001B2000332000000000C0B410F81005  [open]
+------------------------------------------------------------------------------
+Line 15 (orig 15)   LOCCTR 000024 -> 000027
+  DONE    RSUB
+  Object code: 4F 00 00
+  SYMTAB:
+    NAME      ADDR    STATUS      PENDING REFS
+    DONE      000024  defined     -
+    FIRST     000008  defined     -
+    MSG       000000  defined     -
+    PTR       000005  defined     -
+    PTR2      00001B  defined     -
+    RESULT    000002  defined     -
+  LITTAB:
+    TEXT          LEN  ADDR    STATUS       REFS
+    =X'01'        1    ------  not placed   9
+  H/T RECORDS:
+    H TESTFW 000000 000000
+    T 000000 02 000 4F4B
+    T 000005 03 03F 000002
+    T 000008 07 01F 0100050F100002
+    T 00000F 03 00F 000002
+    T 000012 12 000 0C00001B2000332000000000C0B410F81005
+    T 000012 03 00F 0C0024
+    T 000018 03 000 332009
+    T 00001B 03 03F 000024
+    T 000024 03 000 4F0000  [open]
+------------------------------------------------------------------------------
+Line 16 (orig 16)   LOCCTR 000027 -> 000028
+          LTORG
+  Object code: (none)
+  SYMTAB:
+    NAME      ADDR    STATUS      PENDING REFS
+    DONE      000024  defined     -
+    FIRST     000008  defined     -
+    MSG       000000  defined     -
+    PTR       000005  defined     -
+    PTR2      00001B  defined     -
+    RESULT    000002  defined     -
+  LITTAB:
+    TEXT          LEN  ADDR    STATUS       REFS
+    =X'01'        1    000027  placed       -
+  H/T RECORDS:
+    H TESTFW 000000 000000
+    T 000000 02 000 4F4B
+    T 000005 03 03F 000002
+    T 000008 07 01F 0100050F100002
+    T 00000F 03 00F 000002
+    T 000012 12 000 0C00001B2000332000000000C0B410F81005
+    T 000012 03 00F 0C0024
+    T 000018 03 000 332009
+    T 00001B 03 03F 000024
+    T 000024 04 000 4F000001
+    T 000015 03 000 1B200F
+------------------------------------------------------------------------------
+Line 17 (orig 17)   LOCCTR 000028 -> 000028
+          END     FIRST
+  Object code: (none)
+  SYMTAB:
+    NAME      ADDR    STATUS      PENDING REFS
+    DONE      000024  defined     -
+    FIRST     000008  defined     -
+    MSG       000000  defined     -
+    PTR       000005  defined     -
+    PTR2      00001B  defined     -
+    RESULT    000002  defined     -
+  LITTAB:
+    TEXT          LEN  ADDR    STATUS       REFS
+    =X'01'        1    000027  placed       -
+  H/T RECORDS:
+    H TESTFW 000000 000028
+    T 000000 02 000 4F4B
+    T 000005 03 03F 000002
+    T 000008 07 01F 0100050F100002
+    T 00000F 03 00F 000002
+    T 000012 12 000 0C00001B2000332000000000C0B410F81005
+    T 000012 03 00F 0C0024
+    T 000018 03 000 332009
+    T 00001B 03 03F 000024
+    T 000024 04 000 4F000001
+    T 000015 03 000 1B200F
+    E 000008
+
+ERRORS
+  (none)
+

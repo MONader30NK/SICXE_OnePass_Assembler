@@ -1,0 +1,16 @@
+ERR     START   0
+DUP     WORD    1
+DUP     WORD    2
+        BADOP   X
+        LDA     #9999
+        +LDA    #2000000
+        &LDA    #5
+        &LDA    A,X
+        ADDK    Q,5
+        ADDK    X,256
+        BYTE    X'0'
+        +BYTE   C'A'
+        LDA     RESULT
+        &STA    LATER
+        WORD    LATER
+        END     DUP

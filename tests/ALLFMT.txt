@@ -1,0 +1,36 @@
+ALLFMT  START   0
+        FIX
+        FLOAT
+        NORM
+        ADDR    A,X
+        CLEAR   X
+        COMPR   A,B
+        DIVR    A,X
+        MULR    A,X
+        RMO     A,X
+        SHIFTL  A,4
+        SHIFTR  A,4
+        SUBR    A,X
+        SVC     5
+        TIXR    X
+        ADD     #5
+        +LDA    #1000
+        &STA    DONE
+        +LDA    DONE
+        LDA     @DONE
+        LDA     DONE,X
+        LDA     #DONE
+        WORD    DONE
+        ADDK    X,5
+        SUBK    A,255
+        WORD    5
+        BYTE    C'AB'
+        BYTE    X'0A0B'
+        ADD     =X'01'
+        +LDA    =C'Z'
+        &LDA    =X'02'
+        RESW    2
+        RESB    3
+        LTORG
+DONE    RSUB
+        END     DONE

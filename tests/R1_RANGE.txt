@@ -1,0 +1,4 @@
+R1RANGE START   0
+        LDA     BIG
+BIG     RESB    3000
+        END
