@@ -82,6 +82,8 @@ The GUI loads `samples/TESTFW.txt` by default and has tabs for the source, the
 rearranged source, the object program, the trace, and the error list.  It can
 open any source file, assemble it, and save the three output files.
 
+![GUI screenshot](gui_screenshot.png)
+
 ---
 
 ## 4. Input language
