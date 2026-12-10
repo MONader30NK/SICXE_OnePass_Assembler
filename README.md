@@ -72,7 +72,7 @@ and original line number, and are also written to the trace.
 
 ---
 
-## 3. GUI (bonus)
+## 3. GUI 
 
 ```bash
 python gui.py
