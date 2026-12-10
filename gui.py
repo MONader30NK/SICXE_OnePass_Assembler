@@ -24,19 +24,27 @@ from rearrange import parse_source, rearrange, split_fields, strip_inline_commen
 
 class AssemblerGUI:
     LIGHT = {
-        "root": "#f4f6fa", "panel": "#ffffff", "text": "#0f172a",
-        "text_bg": "#fbfcfe", "gutter_bg": "#eef1f6", "gutter_fg": "#9aa4b2",
-        "field": "#ffffff", "tree_bg": "#ffffff", "tree_alt": "#f3f6fb",
+        "root": "#eaf2ff", "panel": "#ffffff", "text": "#1f2937",
+        "text_bg": "#ffffff", "gutter_bg": "#f1f5f9", "gutter_fg": "#94a3b8",
+        "field": "#ffffff", "tree_bg": "#ffffff", "tree_alt": "#f8fafc",
+        "header": "#eaf2ff", "navy": "#1e3a5f", "blue": "#2563eb",
+        "soft": "#dbeafe", "border": "#dbe3ef", "card": "#ffffff",
+        "err_bg": "#dcfce7", "len_bg": "#eef2f7", "entry_bg": "#eef2f7",
+        "count_bg": "#eef2f7", "tip_bg": "#e0f2fe",
     }
     DARK = {
-        "root": "#181a1f", "panel": "#202329", "text": "#e5e7eb",
+        "root": "#161b22", "panel": "#202329", "text": "#e5e7eb",
         "text_bg": "#1b1e24", "gutter_bg": "#25282f", "gutter_fg": "#7c8798",
         "field": "#2a2e36", "tree_bg": "#24272e", "tree_alt": "#2b2f37",
+        "header": "#1b2434", "navy": "#0f2440", "blue": "#3b82f6",
+        "soft": "#1e3a5f", "border": "#374151", "card": "#202329",
+        "err_bg": "#14532d", "len_bg": "#2a2e36", "entry_bg": "#2a2e36",
+        "count_bg": "#2a2e36", "tip_bg": "#1e3a5f",
     }
 
     def __init__(self, root: tk.Tk) -> None:
         self.root = root
-        self.root.title("SIC/XE One-Pass Assembler")
+        self.root.title("SIC/XE One – Pass Assembler")
         self.root.geometry("1240x800")
         self.root.minsize(980, 620)
 
@@ -57,48 +65,66 @@ class AssemblerGUI:
     def _build_ui(self) -> None:
         style = ttk.Style()
         style.theme_use("clam")
-        style.configure("Logo.TLabel", font=("Segoe UI", 14, "bold"), foreground="#2563eb")
-        style.configure("Heading.TLabel", font=("Segoe UI", 9, "bold"), foreground="#6b7280")
-        style.configure("Card.TLabelframe", padding=8)
-        style.configure("Card.TLabelframe.Label", font=("Segoe UI", 9, "bold"), foreground="#6b7280")
-        style.configure("Primary.TButton", font=("Segoe UI", 10, "bold"))
-        style.configure("Treeview", rowheight=22, font=("Consolas", 10))
+        style.configure("Heading.TLabel", font=("Segoe UI", 9, "bold"), foreground="#334155")
+        style.configure("Primary.TButton", font=("Segoe UI", 10, "bold"), padding=(14, 8))
+        style.configure("Soft.TButton", font=("Segoe UI", 10), padding=(10, 7))
+        style.configure("Treeview", rowheight=23, font=("Consolas", 10))
         style.configure("Treeview.Heading", font=("Segoe UI", 9, "bold"))
+        style.configure("TNotebook", background="#dbeafe", borderwidth=0, padding=0)
+        style.configure("TNotebook.Tab", font=("Segoe UI", 10, "bold"),
+                        padding=(14, 8), background="#dbeafe", foreground="#334155")
+        style.map("TNotebook.Tab", background=[("selected", "#2563eb")],
+                  foreground=[("selected", "#ffffff")])
+        style.configure("Dark.TNotebook", background="#1e3a5f", borderwidth=0, padding=0)
+        style.configure("Dark.TNotebook.Tab", font=("Segoe UI", 10, "bold"),
+                        padding=(12, 8), background="#1e3a5f", foreground="#dbeafe")
+        style.map("Dark.TNotebook.Tab", background=[("selected", "#2563eb")],
+                  foreground=[("selected", "#ffffff")])
         style.configure("Badge.TLabel", foreground="#166534", background="#dcfce7",
                         padding=(6, 2))
 
-        # Toolbar
-        top = ttk.Frame(self.root, padding=(10, 8, 10, 6))
-        top.pack(fill="x")
-        ttk.Label(top, text="SIC/XE Assembler", style="Logo.TLabel").pack(side="left", padx=(0, 14))
-        ttk.Button(top, text="Assemble (F5)", style="Primary.TButton",
+        # Header / toolbar
+        self.header = tk.Frame(self.root, bg="#eaf2ff", height=62)
+        self.header.pack(fill="x")
+        self.header.pack_propagate(False)
+        self.logo = tk.Label(self.header, text="▣  SIC/XE Assembler", bg="#173e73",
+                             fg="white", font=("Segoe UI", 13, "bold"), padx=16, pady=10)
+        self.logo.pack(side="left", padx=(12, 14))
+        ttk.Button(self.header, text="▶  Assemble (F5)", style="Primary.TButton",
                    command=self.assemble).pack(side="left")
-        ttk.Button(top, text="Open source…", command=self.open_source).pack(side="left", padx=(6, 0))
-        ttk.Button(top, text="Save outputs…", command=self.save_outputs).pack(side="left", padx=(6, 0))
-        ttk.Button(top, text="Clear", command=self.clear).pack(side="left", padx=(6, 0))
-        ttk.Frame(top).pack(side="left", expand=True)
-        self.theme_button = ttk.Button(top, text="Dark mode", command=self.toggle_theme)
-        self.theme_button.pack(side="left")
+        ttk.Button(self.header, text="📁  Open source…", style="Soft.TButton",
+                   command=self.open_source).pack(side="left", padx=(8, 0))
+        ttk.Button(self.header, text="💾  Save output…", style="Soft.TButton",
+                   command=self.save_outputs).pack(side="left", padx=(8, 0))
+        ttk.Button(self.header, text="🗑  Clear", style="Soft.TButton",
+                   command=self.clear).pack(side="left", padx=(8, 0))
+        tk.Frame(self.header, bg="#eaf2ff").pack(side="left", expand=True)
+        self.sun_button = ttk.Button(self.header, text="☀", width=3,
+                                     command=lambda: self._apply_theme("light"))
+        self.sun_button.pack(side="left", padx=(0, 6))
+        self.theme_button = ttk.Button(self.header, text="🌙  Dark mode",
+                                       style="Soft.TButton", command=self.toggle_theme)
+        self.theme_button.pack(side="left", padx=(0, 12))
 
         # Three-column workspace
         work = tk.PanedWindow(self.root, orient=tk.HORIZONTAL, sashwidth=5)
-        work.pack(fill="both", expand=True, padx=8, pady=(0, 4))
+        work.pack(fill="both", expand=True, padx=8, pady=(4, 4))
 
-        left = ttk.Frame(work, padding=(10, 10))
+        left = ttk.Frame(work, padding=(2, 2))
         center = tk.PanedWindow(work, orient=tk.VERTICAL, sashwidth=5)
-        right = ttk.Frame(work, padding=(10, 10))
+        right = ttk.Frame(work, padding=(2, 2))
         work.add(left)
         work.add(center)
         work.add(right)
-        work.paneconfigure(left, width=218)
-        work.paneconfigure(right, width=252)
+        work.paneconfigure(left, width=228)
+        work.paneconfigure(right, width=258)
 
         self._build_left(left)
         self._build_center(center)
         self._build_right(right)
 
         # Status bar
-        status = ttk.Frame(self.root, padding=(10, 6))
+        status = ttk.Frame(self.root, padding=(10, 5))
         status.pack(fill="x")
         self.status_var = tk.StringVar(value="Ready")
         ttk.Label(status, textvariable=self.status_var).pack(side="left")
@@ -111,31 +137,51 @@ class AssemblerGUI:
         ttk.Label(status, textvariable=self.file_var).pack(side="left")
 
     def _build_left(self, parent: ttk.Frame) -> None:
-        ttk.Label(parent, text="PROJECT", style="Heading.TLabel").pack(anchor="w")
+        self.left_cards: list[tk.Frame] = []
+
+        def card() -> tk.Frame:
+            frame = tk.Frame(parent, bg="#ffffff", highlightbackground="#dbe3ef",
+                             highlightthickness=1)
+            frame.pack(fill="x", pady=(0, 10))
+            self.left_cards.append(frame)
+            return frame
+
+        project = card()
+        tk.Label(project, text="📁  PROJECT", bg="#ffffff", fg="#334155",
+                 font=("Segoe UI", 9, "bold")).pack(anchor="w", padx=10, pady=(9, 2))
         self.project_file = tk.StringVar(value="(none)")
-        ttk.Label(parent, textvariable=self.project_file, wraplength=190,
-                  foreground="#2563eb").pack(anchor="w", pady=(4, 12), fill="x")
-
-        ttk.Label(parent, text="Student name / ID", style="Heading.TLabel").pack(anchor="w")
+        tk.Label(project, textvariable=self.project_file, bg="#ffffff", fg="#2563eb",
+                 font=("Segoe UI", 11, "bold"), wraplength=195,
+                 justify="left").pack(anchor="w", padx=10, pady=(0, 8), fill="x")
+        tk.Label(project, text="Student name / ID", bg="#ffffff", fg="#475569",
+                 font=("Segoe UI", 9)).pack(anchor="w", padx=10)
+        entry_row = tk.Frame(project, bg="#ffffff")
+        entry_row.pack(fill="x", padx=10, pady=(3, 10))
+        tk.Label(entry_row, text="👤", bg="#ffffff").pack(side="left", padx=(0, 4))
         self.student_var = tk.StringVar(value="student")
-        ttk.Entry(parent, textvariable=self.student_var).pack(fill="x", pady=(4, 16))
+        ttk.Entry(entry_row, textvariable=self.student_var).pack(side="left", fill="x", expand=True)
 
-        ttk.Label(parent, text="QUICK LOAD + ASSEMBLE", style="Heading.TLabel").pack(anchor="w")
+        quick = card()
+        tk.Label(quick, text="⚡  QUICK LOAD – ASSEMBLE", bg="#ffffff", fg="#334155",
+                 font=("Segoe UI", 9, "bold")).pack(anchor="w", padx=10, pady=(9, 6))
         here = os.path.dirname(os.path.abspath(__file__))
         presets = [
-            ("TESTFW.txt", os.path.join(here, "samples", "TESTFW.txt")),
-            ("ALLFMT.txt — all formats", os.path.join(here, "tests", "ALLFMT.txt")),
-            ("ERRORS.txt — 12 errors", os.path.join(here, "tests", "ERRORS.txt")),
-            ("R1_SAFE.txt — R1 move", os.path.join(here, "tests", "R1_SAFE.txt")),
-            ("R1_RANGE.txt — range check", os.path.join(here, "tests", "R1_RANGE.txt")),
-            ("LONG.txt — long BYTE", os.path.join(here, "tests", "LONG.txt")),
+            ("📄  TESTFW.txt", os.path.join(here, "samples", "TESTFW.txt")),
+            ("☰  ALLFMT.txt — all formats", os.path.join(here, "tests", "ALLFMT.txt")),
+            ("⚠  ERRORS.txt — 12 errors", os.path.join(here, "tests", "ERRORS.txt")),
+            ("⚙  R1_SAFE.txt — R1 move", os.path.join(here, "tests", "R1_SAFE.txt")),
+            ("⚙  R1_RANGE.txt — range check", os.path.join(here, "tests", "R1_RANGE.txt")),
+            ("📄  LONG.txt — long BYTE", os.path.join(here, "tests", "LONG.txt")),
         ]
         for label, path in presets:
-            ttk.Button(parent, text=label,
-                       command=lambda p=path: self.quick_load(p)).pack(fill="x", pady=2)
+            ttk.Button(quick, text=label, style="Soft.TButton",
+                       command=lambda p=path: self.quick_load(p)).pack(fill="x", padx=8, pady=3)
 
-        ttk.Label(parent, text="Tip: press F5 to assemble.",
-                  foreground="#6b7280", wraplength=190).pack(anchor="w", pady=(18, 0))
+        tip = card()
+        tk.Label(tip, text="💡  Tip: press F5 to assemble.", bg="#e0f2fe", fg="#0369a1",
+                 font=("Segoe UI", 9, "italic"), wraplength=195,
+                 justify="left").pack(fill="x", padx=10, pady=8)
+        self.tip_card = tip
 
     def _build_center(self, parent: tk.PanedWindow) -> None:
         top = ttk.Frame(parent)
@@ -147,15 +193,16 @@ class AssemblerGUI:
 
         self.source_book = ttk.Notebook(top)
         self.source_book.pack(fill="both", expand=True, padx=4, pady=4)
-        self.source_text, self.source_gutter = self._add_code_tab(self.source_book, "Source", True)
+        self.source_text, self.source_gutter = self._add_code_tab(
+            self.source_book, "</>  Source", True)
         self.rearranged_text, self.rearranged_gutter = self._add_code_tab(
-            self.source_book, "Rearranged", False)
+            self.source_book, "⇄  Rearranged", False)
 
-        self.output_book = ttk.Notebook(bottom)
+        self.output_book = ttk.Notebook(bottom, style="Dark.TNotebook")
         self.output_book.pack(fill="both", expand=True, padx=4, pady=4)
-        self.object_text = self._add_output_text(self.output_book, "Object")
+        self.object_text = self._add_output_text(self.output_book, "📄  Object")
         self.trace_text = self._add_output_text(self.output_book, "Trace")
-        self.error_text = self._add_output_text(self.output_book, "Errors")
+        self.error_text = self._add_output_text(self.output_book, "Errors (0)")
         self.sym_tree = self._add_tree_tab(
             self.output_book, "SYMTAB",
             [("Name", 130), ("Address", 90), ("Status", 90), ("Refs", 160)])
@@ -166,19 +213,44 @@ class AssemblerGUI:
         self.source_text.bind("<KeyRelease>", self._on_source_change)
 
     def _build_right(self, parent: ttk.Frame) -> None:
-        ttk.Label(parent, text="ASSEMBLY SUMMARY", style="Heading.TLabel").pack(anchor="w")
+        self.summary_header = tk.Frame(parent, bg="#1e3a5f")
+        self.summary_header.pack(fill="x", pady=(0, 10))
+        tk.Label(self.summary_header, text="▦  ASSEMBLY SUMMARY", bg="#1e3a5f",
+                 fg="white", font=("Segoe UI", 11, "bold"),
+                 padx=10, pady=9).pack(anchor="w")
+
         self.error_var = tk.StringVar(value="0")
         self.length_var = tk.StringVar(value="——")
         self.entry_var = tk.StringVar(value="——")
         self.count_var = tk.StringVar(value="0 / 0")
+        self.value_boxes: list[tk.Frame] = []
+        self.value_labels: list[tk.Label] = []
 
-        for title, var in (("Errors", self.error_var), ("Program length", self.length_var),
-                           ("Entry point", self.entry_var), ("Symbols / literals", self.count_var)):
-            card = ttk.LabelFrame(parent, text=title, style="Card.TLabelframe")
-            card.pack(fill="x", pady=4)
-            ttk.Label(card, textvariable=var, font=("Segoe UI", 16, "bold")).pack(anchor="w")
+        rows = [
+            ("⛔  Errors", self.error_var, "#dcfce7"),
+            ("✏  Program length", self.length_var, "#eef2f7"),
+            ("⚑  Entry point", self.entry_var, "#eef2f7"),
+            ("⚙  Symbol / Literals", self.count_var, "#eef2f7"),
+        ]
+        for title, var, box_bg in rows:
+            card = tk.Frame(parent, bg="#ffffff", highlightbackground="#dbe3ef",
+                            highlightthickness=1)
+            card.pack(fill="x", pady=(0, 8))
+            tk.Label(card, text=title, bg="#ffffff", fg="#475569",
+                     font=("Segoe UI", 9, "bold")).pack(anchor="w", padx=10, pady=(7, 2))
+            box = tk.Frame(card, bg=box_bg)
+            box.pack(fill="x", padx=8, pady=(0, 8))
+            label = tk.Label(box, textvariable=var, bg=box_bg, fg="#0f172a",
+                             font=("Segoe UI", 17, "bold"), padx=8, pady=3)
+            label.pack(anchor="w")
+            self.value_boxes.append(box)
+            self.value_labels.append(label)
 
-        ttk.Label(parent, text="SYMBOL TABLE", style="Heading.TLabel").pack(anchor="w", pady=(16, 4))
+        self.sym_header = tk.Frame(parent, bg="#dbeafe")
+        self.sym_header.pack(fill="x", pady=(8, 4))
+        tk.Label(self.sym_header, text="▦  SYMBOL TABLE       ⌄", bg="#dbeafe",
+                 fg="#1e3a5f", font=("Segoe UI", 9, "bold"),
+                 padx=10, pady=7).pack(anchor="w")
         self.side_sym = self._make_tree(parent,
                                         [("Name", 90), ("Addr", 70), ("Status", 70)])
 
@@ -187,8 +259,8 @@ class AssemblerGUI:
         frame = ttk.Frame(book)
         book.add(frame, text=title)
         gutter = tk.Text(frame, width=4, wrap="none", highlightthickness=0,
-                         font=("Consolas", 10), takefocus=0)
-        text = tk.Text(frame, wrap="none", undo=editable, font=("Consolas", 10),
+                         font=("Consolas", 12), takefocus=0)
+        text = tk.Text(frame, wrap="none", undo=editable, font=("Consolas", 12),
                        highlightthickness=0, insertbackground="#2563eb")
         yscroll = ttk.Scrollbar(frame, orient="vertical",
                                 command=lambda *a: (text.yview(*a), gutter.yview(*a)))
@@ -209,7 +281,7 @@ class AssemblerGUI:
     def _add_output_text(self, book: ttk.Notebook, title: str) -> tk.Text:
         frame = ttk.Frame(book)
         book.add(frame, text=title)
-        text = tk.Text(frame, wrap="none", font=("Consolas", 10), highlightthickness=0)
+        text = tk.Text(frame, wrap="none", font=("Consolas", 11), highlightthickness=0)
         yscroll = ttk.Scrollbar(frame, orient="vertical", command=text.yview)
         xscroll = ttk.Scrollbar(frame, orient="horizontal", command=text.xview)
         text.configure(yscrollcommand=yscroll.set, xscrollcommand=xscroll.set, state="disabled")
@@ -255,11 +327,12 @@ class AssemblerGUI:
         widget.configure(state="disabled")
 
     def _update_gutter(self, widget: tk.Text, gutter: tk.Text) -> None:
-        count = int(widget.index("end-1c").split(".")[0])
+        content = widget.get("1.0", "end-1c")
+        count = max(1, len(content.splitlines())) if content else 0
         gutter.configure(state="normal")
         gutter.delete("1.0", "end")
         if count:
-            gutter.insert("1.0", "\n".join(str(i) for i in range(1, count + 1)) + "\n")
+            gutter.insert("1.0", "\n".join(str(i) for i in range(1, count + 1)))
         gutter.configure(state="disabled")
         gutter.yview_moveto(widget.yview()[0])
 
@@ -321,7 +394,7 @@ class AssemblerGUI:
         self.source_text.delete("1.0", "end")
         self.source_text.insert("1.0", text)
         self.source_text.configure(state="normal")
-        self.root.title(f"SIC/XE One-Pass Assembler — {os.path.basename(path)}")
+        self.root.title(f"SIC/XE One – Pass Assembler — {os.path.basename(path)}")
         self.project_file.set(os.path.basename(path))
         self.file_var.set(os.path.basename(path))
         self._update_gutter(self.source_text, self.source_gutter)
@@ -432,7 +505,7 @@ class AssemblerGUI:
         self.count_var.set("0 / 0")
         self.loc_var.set("LOCCTR —")
         self.output_book.tab(2, text="Errors")
-        self.root.title("SIC/XE One-Pass Assembler")
+        self.root.title("SIC/XE One – Pass Assembler")
 
     def save_outputs(self) -> None:
         if self.assembler is None:
@@ -478,14 +551,61 @@ class AssemblerGUI:
         style.configure("Treeview", background=c["tree_bg"], fieldbackground=c["tree_bg"],
                         foreground=c["text"])
         style.configure("Treeview.Heading", background=c["gutter_bg"], foreground=c["text"])
-        style.map("Treeview", background=[("selected", "#2563eb")])
-        if name == "dark":
-            style.configure("Primary.TButton", background="#2563eb", foreground="#ffffff")
-            style.configure("Badge.TLabel", background="#14532d", foreground="#bbf7d0")
-        else:
-            style.configure("Primary.TButton", background="#2563eb", foreground="#ffffff")
-            style.configure("Badge.TLabel", background="#dcfce7", foreground="#166534")
-        self.theme_button.configure(text="Light mode" if name == "dark" else "Dark mode")
+        style.map("Treeview", background=[("selected", c["blue"])])
+        style.configure("TNotebook", background=c["soft"])
+        style.configure("TNotebook.Tab", background=c["soft"], foreground=c["text"])
+        style.map("TNotebook.Tab", background=[("selected", c["blue"])],
+                  foreground=[("selected", "#ffffff")])
+        style.configure("Dark.TNotebook", background=c["navy"])
+        style.configure("Dark.TNotebook.Tab", background=c["navy"], foreground="#dbeafe")
+        style.map("Dark.TNotebook.Tab", background=[("selected", c["blue"])],
+                  foreground=[("selected", "#ffffff")])
+        style.configure("Primary.TButton", background=c["blue"], foreground="#ffffff")
+        style.configure("Soft.TButton", background=c["panel"] if name == "light" else c["field"],
+                        foreground=c["text"])
+        style.configure("Badge.TLabel",
+                        background=c["err_bg"] if name == "light" else "#14532d",
+                        foreground="#166534" if name == "light" else "#bbf7d0")
+
+        # Header and cards
+        self.header.configure(bg=c["header"])
+        for child in self.header.winfo_children():
+            try:
+                child.configure(bg=c["header"])
+            except tk.TclError:
+                pass
+        self.logo.configure(bg="#173e73" if name == "light" else "#0f2440")
+        for card in self.left_cards:
+            card.configure(bg=c["card"])
+            for child in card.winfo_children():
+                try:
+                    child.configure(bg=c["card"])
+                except tk.TclError:
+                    pass
+        self.tip_card.configure(bg=c["tip_bg"])
+        for child in self.tip_card.winfo_children():
+            try:
+                child.configure(bg=c["tip_bg"])
+            except tk.TclError:
+                pass
+        self.summary_header.configure(bg=c["navy"])
+        for child in self.summary_header.winfo_children():
+            try:
+                child.configure(bg=c["navy"])
+            except tk.TclError:
+                pass
+        self.sym_header.configure(bg=c["soft"])
+        for child in self.sym_header.winfo_children():
+            try:
+                child.configure(bg=c["soft"])
+            except tk.TclError:
+                pass
+        box_colors = [c["err_bg"], c["len_bg"], c["entry_bg"], c["count_bg"]]
+        for box, label, bg in zip(self.value_boxes, self.value_labels, box_colors):
+            box.configure(bg=bg)
+            label.configure(bg=bg, fg=c["text"])
+
+        self.theme_button.configure(text="☀  Light mode" if name == "dark" else "🌙  Dark mode")
         for widget in (self.source_text, self.rearranged_text, self.object_text,
                        self.trace_text, self.error_text, self.source_gutter,
                        self.rearranged_gutter):
