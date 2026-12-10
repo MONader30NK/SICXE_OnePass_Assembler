@@ -58,7 +58,7 @@ OPCODES = {
     "MULF":  (0x60, 3),
     "OR":    (0x44, 3),
     "RD":    (0xD8, 3),
-    "RSUB":  (0x4C, 3),      # format 3/4, no operand: 4C 00 00
+    "RSUB":  (0x4C, 3),      # base opcode; with n=i=1 the format 3 form is 4F 00 00
     "SSK":   (0xEC, 3),
     "STA":   (0x0C, 3),
     "STB":   (0x78, 3),

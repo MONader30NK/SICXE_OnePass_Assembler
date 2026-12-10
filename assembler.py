@@ -19,7 +19,7 @@ from opcodes import (
 from rearrange import (
     Statement, RearrangementReport, Layout,
     parse_source, rearrange, compute_layout, instruction_info,
-    parse_hex, is_decimal, parse_byte_operand, parse_literal,
+    parse_hex, is_decimal, is_bare_hex, parse_byte_operand, parse_literal,
     literal_operand, fmt_size, data_size, statement_size,
 )
 
@@ -298,7 +298,8 @@ class Assembler:
         self.records.append(TRecord(ref.addr, data, mask))
 
     def place_literals(self) -> None:
-        unplaced = [t for t in self.lit_order if not self.littab[t].placed]
+        unplaced = [t for t in self.lit_order
+                    if not self.littab[t].placed and self.littab[t].valid]
         if not unplaced:
             return
         for text in unplaced:
@@ -369,10 +370,13 @@ class Assembler:
         operand = stmt.operand.strip()
         if not operand:
             self.entry = self.first_exec if self.first_exec is not None else 0
-        elif is_decimal(operand):
-            self.entry = int(operand, 16)
-        elif operand in self.symtab and self.symtab[operand].defined:
-            self.entry = self.symtab[operand].address
+        elif is_decimal(operand) or is_bare_hex(operand):
+            self.entry = int(operand, 10) if is_decimal(operand) else int(operand, 16)
+            if not 0 <= self.entry <= 0xFFFFFF:
+                self.error(stmt, f"bad END address {operand!r}")
+                self.entry = 0
+        elif operand.upper() in self.symtab and self.symtab[operand.upper()].defined:
+            self.entry = self.symtab[operand.upper()].address
         else:
             self.error(stmt, f"undefined entry point {operand}")
             self.entry = 0
@@ -418,13 +422,18 @@ class Assembler:
     def word_data(self, stmt: Statement, addr: int) -> tuple[bytes, bool]:
         self._word_reloc = False
         operand = stmt.operand.strip()
-        if is_decimal(operand):
-            value = int(operand, 10)
-            return (value & 0xFFFFFF).to_bytes(3, "big"), True
+        if is_decimal(operand) or is_bare_hex(operand):
+            value = int(operand, 10) if is_decimal(operand) else int(operand, 16)
+            if not 0 <= value <= 0xFFFFFF:
+                self.error(stmt, f"WORD operand {operand!r} outside 0..FFFFFF")
+                return b"", False
+            return value.to_bytes(3, "big"), True
 
         text = literal_operand(operand)
         if text is not None:
             lit = self.get_literal(text)
+            if not lit.valid:
+                return b"", False
             if lit.placed:
                 target = int(lit.address or 0)
                 if target > 0xFFFFFF:
@@ -436,7 +445,7 @@ class Assembler:
                                            target=text, is_literal=True))
             return b"\x00\x00\x00", True
 
-        token = operand.lstrip("#@").strip()
+        token = operand.lstrip("#@").strip().upper()
         if not token or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", token):
             self.error(stmt, f"bad WORD operand {operand!r}")
             return b"", False
@@ -598,10 +607,12 @@ class Assembler:
             self.error(stmt, "missing operand")
             return None, 0
 
-        # Numeric constant: not PC-relative.  A bare operand is an address and
-        # is written in hex; an immediate operand (#n) is a decimal constant.
-        if is_decimal(operand):
-            value = int(operand, 10) if mode == "immediate" else int(operand, 16)
+        # Numeric constant: not PC-relative.  Digit-only operands and operands
+        # starting with a digit are hex; an immediate #n with only digits is
+        # decimal (see README for the full numeric-operand rules).
+        if is_decimal(operand) or is_bare_hex(operand):
+            value = (int(operand, 10) if mode == "immediate" and is_decimal(operand)
+                     else int(operand, 16))
             if fmt == 3:
                 if not 0 <= value <= 4095:
                     self.error(stmt, f"constant {value} does not fit in 12 bits")
@@ -620,6 +631,8 @@ class Assembler:
         literal = literal_operand(operand)
         if literal is not None:
             lit = self.get_literal(literal)
+            if not lit.valid:
+                return None, 0
             if not lit.placed:
                 data = self._dummy(fmt, opcode, n, i, x)
                 self.add_literal_ref(literal, Ref(stmt=stmt, addr=addr, fmt=fmt, op=opcode,
@@ -633,6 +646,7 @@ class Assembler:
             self.error(stmt, f"bad or unsupported operand {operand!r}")
             return None, 0
 
+        operand = operand.upper()
         entry = self.symtab.get(operand)
         if entry is not None and entry.defined:
             target = int(entry.address or 0)
@@ -742,6 +756,9 @@ class Assembler:
             if stmt.label and stmt.opcode not in ("START", "END"):
                 emit = self.define_symbol(stmt.label, addr, stmt)
             code = self.process_statement(stmt, addr, emit)
+            if stmt.opcode == "START" and stmt.label:
+                # The START label is the program name and is also a defined symbol.
+                self.define_symbol(stmt.label, self.start_addr, stmt)
             self.trace_blocks.append(
                 self.make_trace_block(stmt, addr, self.loc, code,
                                       final=(stmt.opcode == "END")))

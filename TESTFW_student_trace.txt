@@ -13,7 +13,8 @@ Line 1 (orig 1)   LOCCTR 000000 -> 000000
   TESTFW  START   0
   Object code: (none)
   SYMTAB:
-    (empty)
+    NAME      ADDR    STATUS      PENDING REFS
+    TESTFW    000000  defined     -
   LITTAB:
     (empty)
   H/T RECORDS:
@@ -25,6 +26,7 @@ Line 2 (orig 2)   LOCCTR 000000 -> 000002
   SYMTAB:
     NAME      ADDR    STATUS      PENDING REFS
     MSG       000000  defined     -
+    TESTFW    000000  defined     -
   LITTAB:
     (empty)
   H/T RECORDS:
@@ -38,6 +40,7 @@ Line 3 (orig 3)   LOCCTR 000002 -> 000005
     NAME      ADDR    STATUS      PENDING REFS
     MSG       000000  defined     -
     RESULT    000002  defined     -
+    TESTFW    000000  defined     -
   LITTAB:
     (empty)
   H/T RECORDS:
@@ -52,6 +55,7 @@ Line 4 (orig 4)   LOCCTR 000005 -> 000008
     MSG       000000  defined     -
     PTR       000005  defined     -
     RESULT    000002  defined     -
+    TESTFW    000000  defined     -
   LITTAB:
     (empty)
   H/T RECORDS:
@@ -68,6 +72,7 @@ Line 5 (orig 5)   LOCCTR 000008 -> 00000B
     MSG       000000  defined     -
     PTR       000005  defined     -
     RESULT    000002  defined     -
+    TESTFW    000000  defined     -
   LITTAB:
     (empty)
   H/T RECORDS:
@@ -85,6 +90,7 @@ Line 6 (orig 6)   LOCCTR 00000B -> 00000F
     MSG       000000  defined     -
     PTR       000005  defined     -
     RESULT    000002  defined     -
+    TESTFW    000000  defined     -
   LITTAB:
     (empty)
   H/T RECORDS:
@@ -102,6 +108,7 @@ Line 7 (orig 7)   LOCCTR 00000F -> 000012
     MSG       000000  defined     -
     PTR       000005  defined     -
     RESULT    000002  defined     -
+    TESTFW    000000  defined     -
   LITTAB:
     (empty)
   H/T RECORDS:
@@ -121,6 +128,7 @@ Line 8 (orig 8)   LOCCTR 000012 -> 000015
     MSG       000000  defined     -
     PTR       000005  defined     -
     RESULT    000002  defined     -
+    TESTFW    000000  defined     -
   LITTAB:
     (empty)
   H/T RECORDS:
@@ -141,6 +149,7 @@ Line 9 (orig 9)   LOCCTR 000015 -> 000018
     MSG       000000  defined     -
     PTR       000005  defined     -
     RESULT    000002  defined     -
+    TESTFW    000000  defined     -
   LITTAB:
     TEXT          LEN  ADDR    STATUS       REFS
     =X'01'        1    ------  not placed   9
@@ -162,6 +171,7 @@ Line 10 (orig 10)   LOCCTR 000018 -> 00001B
     MSG       000000  defined     -
     PTR       000005  defined     -
     RESULT    000002  defined     -
+    TESTFW    000000  defined     -
   LITTAB:
     TEXT          LEN  ADDR    STATUS       REFS
     =X'01'        1    ------  not placed   9
@@ -184,6 +194,7 @@ Line 11 (orig 11)   LOCCTR 00001B -> 00001E
     PTR       000005  defined     -
     PTR2      00001B  defined     -
     RESULT    000002  defined     -
+    TESTFW    000000  defined     -
   LITTAB:
     TEXT          LEN  ADDR    STATUS       REFS
     =X'01'        1    ------  not placed   9
@@ -206,6 +217,7 @@ Line 12 (orig 12)   LOCCTR 00001E -> 00001F
     PTR       000005  defined     -
     PTR2      00001B  defined     -
     RESULT    000002  defined     -
+    TESTFW    000000  defined     -
   LITTAB:
     TEXT          LEN  ADDR    STATUS       REFS
     =X'01'        1    ------  not placed   9
@@ -228,6 +240,7 @@ Line 13 (orig 13)   LOCCTR 00001F -> 000021
     PTR       000005  defined     -
     PTR2      00001B  defined     -
     RESULT    000002  defined     -
+    TESTFW    000000  defined     -
   LITTAB:
     TEXT          LEN  ADDR    STATUS       REFS
     =X'01'        1    ------  not placed   9
@@ -250,6 +263,7 @@ Line 14 (orig 14)   LOCCTR 000021 -> 000024
     PTR       000005  defined     -
     PTR2      00001B  defined     -
     RESULT    000002  defined     -
+    TESTFW    000000  defined     -
   LITTAB:
     TEXT          LEN  ADDR    STATUS       REFS
     =X'01'        1    ------  not placed   9
@@ -272,6 +286,7 @@ Line 15 (orig 15)   LOCCTR 000024 -> 000027
     PTR       000005  defined     -
     PTR2      00001B  defined     -
     RESULT    000002  defined     -
+    TESTFW    000000  defined     -
   LITTAB:
     TEXT          LEN  ADDR    STATUS       REFS
     =X'01'        1    ------  not placed   9
@@ -298,6 +313,7 @@ Line 16 (orig 16)   LOCCTR 000027 -> 000028
     PTR       000005  defined     -
     PTR2      00001B  defined     -
     RESULT    000002  defined     -
+    TESTFW    000000  defined     -
   LITTAB:
     TEXT          LEN  ADDR    STATUS       REFS
     =X'01'        1    000027  placed       -
@@ -325,6 +341,7 @@ Line 17 (orig 17)   LOCCTR 000028 -> 000028
     PTR       000005  defined     -
     PTR2      00001B  defined     -
     RESULT    000002  defined     -
+    TESTFW    000000  defined     -
   LITTAB:
     TEXT          LEN  ADDR    STATUS       REFS
     =X'01'        1    000027  placed       -

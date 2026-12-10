@@ -125,6 +125,7 @@ def parse_source(text: str) -> tuple[list[Statement], list[str]]:
             operand=operand,
             comments=pending_comments,
         )
+        stmt.label = stmt.label.upper()  # SIC/XE labels are case-insensitive
         pending_comments = []
         if stmt.opcode or stmt.label:
             statements.append(stmt)
@@ -143,6 +144,15 @@ def parse_hex(text: str, default: int = 0) -> int:
 
 def is_decimal(text: str) -> bool:
     return bool(re.fullmatch(r"[+-]?\d+", text.strip()))
+
+
+def is_bare_hex(text: str) -> bool:
+    """Hex digits that start with a digit, e.g. 0A or 1F.
+
+    Starting with a digit keeps symbolic names such as ADD or FACE unambiguous.
+    """
+    t = text.strip()
+    return bool(t) and t[0] in "0123456789" and bool(re.fullmatch(r"[0-9A-Fa-f]+", t))
 
 
 def parse_byte_operand(text: str) -> tuple[bytes, int, Optional[str]]:
@@ -347,7 +357,8 @@ def _f3_references(statements: list[Statement], name: str) -> list[Statement]:
         if token.startswith(("#", "@")):
             token = token[1:].strip()
         token = token.strip()
-        if token and not token.startswith("=") and not is_decimal(token) and token == name:
+        if (token and not token.startswith("=") and not is_decimal(token)
+                and not is_bare_hex(token) and token.upper() == name):
             refs.append(stmt)
     return refs
 

@@ -154,6 +154,63 @@ DONE    RSUB
     check("immediate forward: RSUB has n = i = 1",
           "Object code: 4F 00 00" in asm.trace_text, asm.trace_text)
 
+    # 8. Regressions for fixed bugs.
+    asm = assemble("""CASE    START   0
+        LDA     value
+value   WORD    5
+        END
+""", "CASE.txt")
+    check("labels: case-insensitive", not asm.errors, "; ".join(asm.errors))
+    check("labels: single SYMTAB entry",
+          "VALUE" in asm.symtab and "value" not in asm.symtab, str(list(asm.symtab)))
+
+    asm = assemble("""PROG    START   0
+        LDA     PROG
+        END
+""", "PROG.txt")
+    check("START label: defined", not asm.errors, "; ".join(asm.errors))
+
+    asm = assemble("""HEX     START   0
+        LDA     0A
+        +LDA    1F
+        WORD    0A
+        END     10
+""", "HEX.txt")
+    check("hex operands: A-F accepted", not asm.errors, "; ".join(asm.errors))
+    check("hex operands: LDA 0A encodes 000A",
+          "T0000000A00003000A0310001F00000A" in obj_lines(asm), "\n".join(obj_lines(asm)))
+    check("END numeric: decimal digits mean decimal", asm.entry == 10, str(asm.entry))
+    check("END numeric: 1F means hex", assemble("""EHEX    START   0
+        END     1F
+""", "EHEX.txt").entry == 0x1F)
+
+    asm = assemble("""BAD     START   0
+        WORD    16777216
+        END
+""", "BAD.txt")
+    check("WORD overflow: reported",
+          any("outside 0..FFFFFF" in e for e in asm.errors), "; ".join(asm.errors))
+    check("WORD overflow: no code emitted", len(obj_lines(asm)) == 2,
+          "\n".join(obj_lines(asm)))
+
+    asm = assemble("""BADLIT  START   0
+        LDA     =X'0'
+        WORD    =X'0'
+        END
+""", "BADLIT.txt")
+    check("bad literal: reported",
+          any("odd number of hex digits" in e for e in asm.errors), "; ".join(asm.errors))
+    check("bad literal: no code emitted", len(obj_lines(asm)) == 2,
+          "\n".join(obj_lines(asm)))
+    check("bad literal: trace shows no code", "Object code: (none)" in asm.trace_text)
+
+    asm = assemble("""RSUB4   START   0
+        +RSUB
+        END
+""", "RSUB4.txt")
+    check("+RSUB encodes 4F 10 00 00",
+          "T000000040004F100000" in obj_lines(asm), "\n".join(obj_lines(asm)))
+
     print()
     if FAILURES:
         print(f"{len(FAILURES)} test(s) failed: {', '.join(FAILURES)}")

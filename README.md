@@ -125,7 +125,21 @@ Because the project forbids the SIC-compatible `n = i = 0` form of format 3,
 
 (`n = i = 1`), not the classic SIC/XE `4C 00 00`.  This matches the supplied
 `TESTFW_obj.txt` and the rule in section 2 of the project statement.  `+RSUB`
-is four bytes, `4F 00 00 01`.
+is four bytes, `4F 10 00 00` (the `e` bit is in the second byte).
+
+Numeric operands use these rules: an immediate operand such as `#5` is decimal;
+a bare instruction operand made only of digits is a hexadecimal address (so
+`10` means `0010`); a bare operand that starts with a digit and contains A-F is
+also hexadecimal (`0A` means `000A`).  Symbols always begin with a letter, so
+names such as `ADD` or `VALUE` are never mistaken for numbers.  A numeric `END`
+operand written with decimal digits is decimal (`END 10` gives entry `00000A`);
+one containing A-F is hexadecimal (`END 1F` gives `00001F`).  `WORD` constants
+are decimal when written with digits, hexadecimal when they start with a digit
+and contain A-F, and must fit in 24 bits.
+
+Labels are case-insensitive.  The `START` label is both the program name and a
+defined symbol.  An instruction with an invalid literal or an out-of-range
+`WORD` reports an error and emits no code, but LOCCTR still advances.
 
 ### Opcode table
 
