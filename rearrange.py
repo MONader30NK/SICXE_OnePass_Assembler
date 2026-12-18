@@ -238,9 +238,15 @@ def fmt_size(fmt: int) -> int:
 def data_size(stmt: Statement) -> int:
     op = stmt.opcode
     if op == "RESW":
-        return max(0, 3 * int(stmt.operand)) if is_decimal(stmt.operand) else 0
+        if not is_decimal(stmt.operand):
+            return 3
+        count = int(stmt.operand)
+        return 3 * count if count >= 0 else 3
     if op == "RESB":
-        return max(0, int(stmt.operand)) if is_decimal(stmt.operand) else 0
+        if not is_decimal(stmt.operand):
+            return 1
+        count = int(stmt.operand)
+        return count if count >= 0 else 1
     if op == "WORD":
         return 3
     if op == "BYTE":
@@ -388,7 +394,10 @@ def rearrange(statements: list[Statement]) -> tuple[list[Statement], list[Rearra
     original_order = build_order(statements, set())
     original = compute_layout(original_order)
 
-    candidates = [s for s in statements if is_move_candidate(s)]
+    # R1 anchors moved variables just after START.  Without a START line
+    # there is no such anchor, so keep the source order unchanged.
+    has_start = any(s.opcode == "START" for s in statements)
+    candidates = [s for s in statements if is_move_candidate(s)] if has_start else []
     moved: set[Statement] = set(candidates)
     prevented: dict[int, tuple[Statement, int]] = {}
 

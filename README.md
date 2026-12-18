@@ -103,6 +103,13 @@ Supported directives: `START`, `END`, `LTORG`, `RESW`, `RESB`, `WORD`, `BYTE`.
 `BASE`, `NOBASE`, `EQU`, `ORG`, `USE`, `CSECT` and expressions are not
 supported, as required by the project statement.
 
+A source file with no `START` line is an error: the assembler reports
+`missing START statement` (with the line number) and exits with status 1.  The
+trace and object are still produced for diagnosis: the start address is `0`,
+the H-record program name is taken from the source file name (first six
+alphanumeric characters, uppercased), and R1 does not move variables because
+there is no `START` line to anchor them.
+
 ### Instruction formats
 
 | Format | Size | Written as | Encoding |

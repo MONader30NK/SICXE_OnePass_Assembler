@@ -211,6 +211,43 @@ value   WORD    5
     check("+RSUB encodes 4F 10 00 00",
           "T000000040004F100000" in obj_lines(asm), "\n".join(obj_lines(asm)))
 
+    # A bad RESW/RESB operand is an error, but LOCCTR must still advance by
+    # the size the statement would have had (R8).
+    asm = assemble("""BADRES  START   0
+        RESW    X
+        LDA     #1
+        RESB    -2
+        LDA     #2
+        END
+""", "BADRES.txt")
+    check("bad RESW/RESB: two errors", len(asm.errors) == 2, "; ".join(asm.errors))
+    check("bad RESW/RESB: LOCCTR advances",
+          "H BADRES 000000 00000A" in asm.trace_text, asm.trace_text)
+    check("bad RESW/RESB: later instructions do not overlap",
+          "Object code: 01 00 01" in asm.trace_text
+          and "Object code: 01 00 02" in asm.trace_text, asm.trace_text)
+
+    # A source without START must report an explicit error, but the trace
+    # and object are still produced: the H name comes from the file name,
+    # variables stay in source order, and execution starts at 0.
+    asm = assemble("""FIRST   LDA     #5
+        STA     X
+X       RESW    1
+        END     FIRST
+""", "NOSTART.txt")
+    check("no START: explicit error",
+          any("missing START statement" in e for e in asm.errors),
+          "; ".join(asm.errors))
+    check("no START: exactly one error", len(asm.errors) == 1,
+          "; ".join(asm.errors))
+    check("no START: name from source file",
+          obj_lines(asm)[0] == "HNOSTAR000000000009", "\n".join(obj_lines(asm)))
+    check("no START: code starts at 0",
+          asm.symtab["FIRST"].address == 0, str(asm.symtab["FIRST"].address))
+    check("no START: variable not moved",
+          asm.symtab["X"].address == 6, str(asm.symtab["X"].address))
+    check("no START: entry 0", asm.entry == 0, str(asm.entry))
+
     print()
     if FAILURES:
         print(f"{len(FAILURES)} test(s) failed: {', '.join(FAILURES)}")

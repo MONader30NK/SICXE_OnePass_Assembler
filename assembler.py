@@ -389,10 +389,14 @@ class Assembler:
         if op in ("RESW", "RESB"):
             if not is_decimal(stmt.operand):
                 self.error(stmt, f"bad {op} operand {stmt.operand!r}")
+                # R8: an error statement still advances LOCCTR by the size
+                # it would have had, so later addresses are not affected.
+                self.loc += data_size(stmt)
                 return b""
             count = int(stmt.operand)
             if count < 0:
                 self.error(stmt, f"{op} count must be non-negative")
+                self.loc += data_size(stmt)
                 return b""
             size = data_size(stmt)
             self.flush_open()
@@ -749,6 +753,9 @@ class Assembler:
     # -- run --------------------------------------------------------------
 
     def run(self) -> "Assembler":
+        if not any(stmt.opcode == "START" for stmt in self.order):
+            first = self.order[0] if self.order else None
+            self.error(first, "missing START statement")
         for stmt in self.order:
             self.current = stmt
             addr = self.loc
@@ -762,6 +769,12 @@ class Assembler:
             self.trace_blocks.append(
                 self.make_trace_block(stmt, addr, self.loc, code,
                                       final=(stmt.opcode == "END")))
+        if not self.program_name.strip():
+            # No START line: derive a valid 6-character H-record name from
+            # the source file name instead of leaving the name field blank.
+            stem = os.path.splitext(os.path.basename(self.source_name or ""))[0]
+            self.program_name = (re.sub(r"[^A-Za-z0-9]", "", stem).upper()[:6]
+                                 or "PROGRAM")
         if not self.finalized:
             self.finalize()
         self.build_outputs()
